@@ -1,0 +1,4 @@
+*.pdf
+pdfs/
+__pycache__/
+*.pyc
