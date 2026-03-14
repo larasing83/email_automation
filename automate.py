@@ -82,9 +82,15 @@ def imap_connect() -> imaplib.IMAP4_SSL:
 
 
 def find_statement_email(mail: imaplib.IMAP4_SSL) -> bytes | None:
-    """Return the UID of the most recent statement email, or None."""
+    """Return the UID of the most recent statement email from the last 30 days, or None.
+
+    The 30-day window ensures we never accidentally pick up an email from a
+    prior billing cycle (e.g. if the inbox has 12 months of old statements).
+    """
+    from datetime import timedelta
+    since_date = (datetime.now() - timedelta(days=30)).strftime("%d-%b-%Y")
     mail.select("INBOX")
-    _, data = mail.search(None, f'SUBJECT "{STATEMENT_SUBJECT}"')
+    _, data = mail.search(None, f'SUBJECT "{STATEMENT_SUBJECT}" SINCE {since_date}')
     ids = data[0].split()
     return ids[-1] if ids else None
 
